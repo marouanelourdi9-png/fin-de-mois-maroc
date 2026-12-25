@@ -1,0 +1,283 @@
+
+
+<!DOCTYPE html>
+
+<html lang="ar">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#142b43">
+
+<title>FIN DE MOIS MAROC</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#edf1f5;color:#172b40;font-family:Arial,sans-serif}
+
+header{background:#142b43;color:white;padding:23px 17px}
+
+header h1{font-size:23px;margin:0 0 8px}
+
+header p{margin:0;color:#d7e3ef}
+
+main{max-width:850px;margin:auto;padding:15px}
+
+.panel{background:white;border-radius:13px;padding:16px;margin-bottom:15px;box-shadow:0 2px 9px #00000010}
+
+h2{font-size:18px;margin:0 0 14px}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.stat{background:#eaf1f8;padding:14px;border-radius:10px}
+
+.stat strong{display:block;font-size:25px;color:#174d7b;margin-top:7px}
+
+label{display:block;font-size:14px;margin:12px 0 6px}
+
+input,select{width:100%;padding:12px;border:1px solid #cbd5df;border-radius:8px;background:white;font-size:16px}
+
+button{border:0;border-radius:8px;padding:12px 15px;font-size:15px;font-weight:bold;cursor:pointer}
+
+.primary{background:#174d7b;color:white;width:100%;margin-top:16px}
+
+.secondary{background:#e5edf5;color:#174d7b;margin:4px}
+
+.danger{background:#fae8e8;color:#a52b2b}
+
+.entry{border-top:1px solid #e2e7ed;padding:12px 0}
+
+.entry strong{display:block}
+
+.small{font-size:12px;color:#66788a;margin-top:5px}
+
+footer{text-align:center;color:#65778a;font-size:12px;padding:20px}
+
+@media(max-width:430px){.grid{grid-template-columns:1fr 1fr}}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>FIN DE MOIS MAROC</h1>
+
+<p>GENDARMERIE ROYALE · UNITÉ MOTOCYCLISTE</p>
+
+</header>
+
+<main>
+
+<section class="panel">
+
+<div style="display:flex;justify-content:space-between;align-items:center">
+
+<h2 id="title">الحصيلة الشهرية</h2>
+
+<button class="secondary" onclick="toggleLang()" id="lang">FR</button>
+
+</div>
+
+<label id="monthLabel">الشهر</label>
+
+<input type="month" id="month">
+
+</section>
+
+<section class="panel">
+
+<h2 id="statsTitle">الإحصائيات</h2>
+
+<div class="grid">
+
+<div class="stat"><span id="s1">مخالفات الدرجة الأولى</span><strong id="v1">0</strong></div>
+
+<div class="stat"><span id="s2">مخالفات الدرجة الثانية</span><strong id="v2">0</strong></div>
+
+<div class="stat"><span id="s3">مخالفات الدرجة الثالثة</span><strong id="v3">0</strong></div>
+
+<div class="stat"><span id="s4">حوادث السير</span><strong id="v4">0</strong></div>
+
+<div class="stat"><span id="s5">العربات المراقبة</span><strong id="v5">0</strong></div>
+
+<div class="stat"><span id="s6">العربات بالمحجز</span><strong id="v6">0</strong></div>
+
+</div>
+
+</section>
+
+<section class="panel">
+
+<h2 id="formTitle">إضافة حصيلة يومية</h2>
+
+<label id="dateLabel">التاريخ</label>
+
+<input type="date" id="date">
+
+<label id="typeLabel">نوع الإحصاء</label>
+
+<select id="type">
+
+<option value="1">مخالفات الدرجة الأولى</option>
+
+<option value="2">مخالفات الدرجة الثانية</option>
+
+<option value="3">مخالفات الدرجة الثالثة</option>
+
+<option value="4">حوادث السير</option>
+
+<option value="5">العربات المراقبة</option>
+
+<option value="6">العربات بالمحجز</option>
+
+</select>
+
+<label id="countLabel">العدد</label>
+
+<input type="number" id="count" min="1" step="1" placeholder="0">
+
+<label id="noteLabel">ملاحظات (اختياري)</label>
+
+<input type="text" id="note" placeholder="...">
+
+<button class="primary" onclick="addEntry()" id="saveBtn">حفظ الحصيلة</button>
+
+</section>
+
+<section class="panel">
+
+<h2 id="recordsTitle">السجل الشهري</h2>
+
+<div id="records"></div>
+
+<button class="secondary" onclick="exportCSV()" id="exportBtn">تصدير Excel (CSV)</button>
+
+<button class="secondary" onclick="window.print()" id="printBtn">طباعة / PDF</button>
+
+<button class="secondary danger" onclick="clearMonth()" id="clearBtn">مسح بيانات هذا الشهر</button>
+
+</section>
+
+</main>
+
+<footer>FIN DE MOIS MAROC · Version 1.0</footer>
+
+<script>
+
+const $=id=>document.getElementById(id);
+
+let entries=JSON.parse(localStorage.getItem("fdm_entries")||"[]");
+
+let lang="ar";
+
+const labels={
+
+ar:["الحصيلة الشهرية","الشهر","الإحصائيات","مخالفات الدرجة الأولى","مخالفات الدرجة الثانية","مخالفات الدرجة الثالثة","حوادث السير","العربات المراقبة","العربات بالمحجز","إضافة حصيلة يومية","التاريخ","نوع الإحصاء","العدد","ملاحظات (اختياري)","حفظ الحصيلة","السجل الشهري","تصدير Excel (CSV)","طباعة / PDF","مسح بيانات هذا الشهر","تم حفظ الحصيلة","لا توجد بيانات لهذا الشهر"],
+
+fr:["Bilan mensuel","Mois","Statistiques","Infractions 1ère catégorie","Infractions 2ème catégorie","Infractions 3ème catégorie","Accidents de circulation","Véhicules contrôlés","Véhicules en fourrière","Ajouter une donnée quotidienne","Date","Type de statistique","Nombre","Observations (facultatif)","Enregistrer","Registre mensuel","Exporter Excel (CSV)","Imprimer / PDF","Effacer les données du mois","Donnée enregistrée","Aucune donnée pour ce mois"]
+
+};
+
+function setLanguage(){
+
+let a=labels[lang];
+
+["title","monthLabel","statsTitle","s1","s2","s3","s4","s5","s6","formTitle","dateLabel","typeLabel","countLabel","noteLabel","saveBtn","recordsTitle","exportBtn","printBtn","clearBtn"].forEach((id,i)=>$(id).textContent=a[i]);
+
+$("lang").textContent=lang==="ar"?"FR":"AR";
+
+document.documentElement.lang=lang;
+
+document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+
+let opts=$("type").options;
+
+for(let i=0;i<3;i++)opts[i].text=a[i+3];
+
+opts[3].text=a[6];opts[4].text=a[7];opts[5].text=a[8];
+
+render();
+
+}
+
+function toggleLang(){lang=lang==="ar"?"fr":"ar";setLanguage()}
+
+function currentMonth(){return $("month").value}
+
+function save(){localStorage.setItem("fdm_entries",JSON.stringify(entries))}
+
+function addEntry(){
+
+let date=$("date").value,type=$("type").value,count=Number($("count").value);
+
+if(!date||!Number.isInteger(count)||count<1){alert(lang==="ar"?"أدخل التاريخ والعدد الصحيح":"Saisissez une date et un nombre valide");return}
+
+entries.push({id:Date.now(),date,type,count,note:$("note").value.trim()});
+
+save();$("count").value="";$("note").value="";
+
+$("month").value=date.slice(0,7);
+
+render();alert(labels[lang][19]);
+
+}
+
+function monthEntries(){return entries.filter(e=>e.date.startsWith(currentMonth()))}
+
+function render(){
+
+let list=monthEntries(),totals=[0,0,0,0,0,0];
+
+list.forEach(e=>totals[Number(e.type)-1]+=e.count);
+
+totals.forEach((v,i)=>$("v"+(i+1)).textContent=v);
+
+$("records").innerHTML=list.length?list.slice().reverse().map(e=>
+
+`<div class="entry"><strong>${e.date} · ${$("type").options[Number(e.type)-1].text}</strong><div>${lang==="ar"?"العدد":"Nombre"}: ${e.count}</div><div class="small">${escapeHTML(e.note)}</div><button class="secondary danger" onclick="removeEntry(${e.id})">${lang==="ar"?"حذف":"Supprimer"}</button></div>`
+
+).join(""):`<p class="small">${labels[lang][20]}</p>`;
+
+}
+
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function removeEntry(id){if(confirm(lang==="ar"?"حذف هذا السجل؟":"Supprimer cette entrée ?")){entries=entries.filter(e=>e.id!==id);save();render()}}
+
+function clearMonth(){if(confirm(lang==="ar"?"هل تريد حذف جميع بيانات هذا الشهر؟":"Effacer toutes les données de ce mois ?")){entries=entries.filter(e=>!e.date.startsWith(currentMonth()));save();render()}}
+
+function exportCSV(){
+
+let list=monthEntries(),rows=[["Date","Type","Nombre","Observations"],...list.map(e=>[e.date,$("type").options[Number(e.type)-1].text,e.count,e.note])];
+
+let csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\n");
+
+let blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+
+let url=URL.createObjectURL(blob),a=document.createElement("a");
+
+a.href=url;a.download="fin-de-mois-"+currentMonth()+".csv";a.click();URL.revokeObjectURL(url);
+
+}
+
+let now=new Date(),today=now.toISOString().slice(0,10);
+
+$("date").value=today;$("month").value=today.slice(0,7);
+
+$("month").addEventListener("change",render);
+
+setLanguage();
+
+</script>
+
+</body>
+
+</html>
